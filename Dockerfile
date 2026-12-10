@@ -1,7 +1,7 @@
 # Add build args to allow easy version updates
 ARG NGINX_BUILD_IMAGE=nginx:1.29.2-alpine
 ARG NGINX_RUN_IMAGE=nginx/nginx-unprivileged:1.30.8-alpine
-ARG OPA_IMAGE=openpolicyagent/opa:1.10.0-static@sha256:32f1544858be83d51ba15838ba0fca19235e260a4fb46b52fe3c977f6a131e40
+ARG OPA_IMAGE=openpolicyagent/opa:1.23.2-static@sha256:b80fa434c2b3bc6ebe218cb5d49dc4569eaf9fa2c17f49240345c87e63983de3
 
 FROM ${OPA_IMAGE} AS opa
 
