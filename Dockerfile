@@ -19,4 +19,11 @@ FROM ${NGINX_RUN_IMAGE}
 
 LABEL org.opencontainers.image.authors="ILM <ilm@omnitrust.com>"
 
+# Patch base-image OS packages that the org Trivy gate flags (busybox CVE-2026-38753, CVE-2026-38755,
+# CVE-2026-124747, CVE-2025-60876). The pinned minimum makes the build fail fast if the fixed package is
+# missing, and raising it changes this layer, so the build cache cannot serve the old package.
+USER root
+RUN apk add --no-cache --upgrade "busybox>=1.37.0-r35" "busybox-binsh>=1.37.0-r35"
+USER 101
+
 COPY --from=build /usr/share/nginx/html /usr/share/nginx/html
