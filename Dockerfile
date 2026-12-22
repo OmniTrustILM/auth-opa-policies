@@ -24,7 +24,7 @@ LABEL org.opencontainers.image.authors="ILM <ilm@omnitrust.com>"
 # The pinned minimums make the build fail fast if a fixed package ever goes missing.
 # Raising one also changes this layer, so the build cache cannot serve the old packages.
 USER root
-RUN apk add --no-cache --upgrade "busybox>=1.37.0-r35" "busybox-binsh>=1.37.0-r35" "ssl_client>=1.37.0-r35"
+RUN apk add --no-cache --upgrade "busybox-binsh>=1.37.0-r35" "busybox>=1.37.0-r35" "ssl_client>=1.37.0-r35"
 USER 101
 
 COPY --from=build /usr/share/nginx/html /usr/share/nginx/html
