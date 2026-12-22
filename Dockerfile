@@ -19,4 +19,12 @@ FROM ${NGINX_RUN_IMAGE}
 
 LABEL org.opencontainers.image.authors="ILM <ilm@omnitrust.com>"
 
+# Patch base-image packages that the org Trivy gate flags as HIGH:
+#   busybox, busybox-binsh, ssl_client - CVE-2026-38754, CVE-2026-124747, CVE-2026-140044.
+# The pinned minimums make the build fail fast if a fixed package ever goes missing.
+# Raising one also changes this layer, so the build cache cannot serve the old packages.
+USER root
+RUN apk add --no-cache --upgrade "busybox-binsh>=1.37.0-r35" "busybox>=1.37.0-r35" "ssl_client>=1.37.0-r35"
+USER 101
+
 COPY --from=build /usr/share/nginx/html /usr/share/nginx/html
