@@ -2,5 +2,18 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "config:base"
+  ],
+  "helm-values": {
+    "enabled": false
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The curl image of the chart, whose name is in a separate field. The release sets the tag of the chart's own image",
+      "managerFilePatterns": ["/^deploy/charts/[^/]+/values\\.yaml$/"],
+      "matchStrings": ["registry: hub\\.omnitrustregistry\\.com\\s+repository: ilm\\s+name: (?<depName>curl)\\s+tag: \"?(?<currentValue>[^\\s\"]+)"],
+      "packageNameTemplate": "hub.omnitrustregistry.com/ilm/{{{depName}}}",
+      "datasourceTemplate": "docker"
+    }
   ]
 }

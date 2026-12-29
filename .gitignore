@@ -33,3 +33,6 @@ build/
 .vscode/
 
 .DS_Store
+
+# Downloaded Helm chart dependencies
+deploy/charts/*/charts/*.tgz

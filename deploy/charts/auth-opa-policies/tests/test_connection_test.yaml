@@ -1,0 +1,23 @@
+suite: the helm test hook
+release:
+  name: ilm
+tests:
+  - it: the Service selects pods by the name and instance labels
+    template: templates/auth-opa-policies-service.yaml
+    asserts:
+      - equal:
+          path: spec.selector
+          value:
+            app.kubernetes.io/name: auth-opa-policies
+            app.kubernetes.io/instance: ilm
+
+  - it: the test pod has neither label, so the Service it tests does not select it
+    template: templates/tests/test-connection.yaml
+    asserts:
+      - equal:
+          path: metadata.annotations["helm.sh/hook"]
+          value: test
+      - notExists:
+          path: metadata.labels["app.kubernetes.io/name"]
+      - notExists:
+          path: metadata.labels["app.kubernetes.io/instance"]
