@@ -1,0 +1,21 @@
+name: Test Chart
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number || github.ref }}-chart-test
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: OmniTrustILM/.github/.github/workflows/charts-test.yml@main
+    with:
+      # The chart's ci/ values select this reference with imagePullPolicy IfNotPresent.
+      image: hub.omnitrustregistry.com/ilm/auth-opa-policies:ci-test
+      unittest: true

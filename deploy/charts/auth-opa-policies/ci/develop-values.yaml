@@ -1,0 +1,4 @@
+# Values for `ct install`. The job builds the image from the branch and loads it into the kind node under this
+# tag, where the chart's IfNotPresent pull policy finds it.
+image:
+  tag: ci-test

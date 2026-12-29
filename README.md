@@ -30,3 +30,32 @@ Pull `hub.omnitrustregistry.com/ilm/auth-opa-policies:<tag>` from the OmniTrust 
 
 > **Note**
 > Open policy agent runs as a sidecar for the platform. It exposes the OPA policies locally and automatically synchronize policies.
+
+## Helm chart
+
+The [Helm chart](deploy/charts/auth-opa-policies/README.md) deploys this container. It is published to
+`oci://hub.omnitrustregistry.com/ilm-helm/auth-opa-policies`. A change of the chart on `main` publishes its `-develop`
+version and moves the version `0.0.0` to it.
+
+## Releasing
+
+The git tag, the image tag and the chart version are the same. The
+[chart versioning rules](https://github.com/OmniTrustILM/.github/blob/main/CONTRIBUTING.md#helm-chart-versioning)
+apply.
+
+1. Open a pull request from a branch whose name starts with `release`, such as `release/1.5.0`. The chart test accepts a
+   release version only there. Set these to `1.5.0`:
+   - `version` and `appVersion` in `deploy/charts/auth-opa-policies/Chart.yaml`
+   - `image.tag` in `deploy/charts/auth-opa-policies/values.yaml`
+   - the default value of `image.tag` in `deploy/charts/auth-opa-policies/README.md`
+2. After the merge, push the tag `1.5.0` on the merge commit. The tag publishes the image and the chart in
+   separate runs. Check that both pass: the chart is published even when the image build fails.
+3. Publish a GitHub release for the tag.
+
+To release a change of the chart alone after `1.5.0`, set only `version` in `Chart.yaml` to `1.5.0-1` in the same kind of
+pull request, and push the tag `1.5.0-1`. This tag also builds the image `1.5.0-1` from the tagged commit and moves the
+image tag `latest` to it, so check that `main` has no unreleased change of the policies or the `Dockerfile`. The chart
+still deploys the image `1.5.0`.
+
+The first change of the chart after a release sets the next `-develop` version, such as `1.6.0-develop`, or
+`1.5.0-1-develop` for a change of the chart alone.
