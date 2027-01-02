@@ -2,7 +2,7 @@
 
 > This repository is part of the commercial open-source project ILM. You can find more information about the project at [ILM](https://github.com/OmniTrustILM/ilm) repository, including the contribution guide.
 
-This repository contains [Helm](https://helm.sh/) charts as part of the ILM platform.
+This is the [Helm](https://helm.sh/) chart of the authorization policies. The umbrella chart [`ilm`](https://github.com/OmniTrustILM/helm-charts/tree/main/charts/ilm) installs it as the dependency `authOpaPolicies`: there, set the values of this chart under the key `authOpaPolicies` and the `global` values at the top level. The sections below install the chart alone.
 
 ## Prerequisites
 - Kubernetes 1.19+
@@ -22,20 +22,22 @@ kubectl create namespace ilm
 **Create `values.yaml`**
 
 > **Note**
-> You can also use `--set` options for the helm to apply configuration for the chart.
+> You can also use `--set` options to apply configuration for the chart.
 
 Copy the default `values.yaml` from the Helm chart and modify the values accordingly:
 ```bash
-helm show values oci://hub.omnitrustregistry.com/ilm-helm/auth-opa-policies > values.yaml
+helm show values oci://hub.omnitrustregistry.com/ilm-helm/auth-opa-policies --version <version> > values.yaml
 ```
-Now edit the `values.yaml` according to your desired stated, see [Configurable parameters](#configurable-parameters) for more information.
+Now edit the `values.yaml` according to your desired state. See [Configurable parameters](#configurable-parameters) for more information.
 
 **Install**
 
 For the basic installation, run:
 ```bash
-helm install --namespace ilm -f values.yaml ilm-auth-opa-policies oci://hub.omnitrustregistry.com/ilm-helm/auth-opa-policies
+helm install --namespace ilm -f values.yaml ilm-auth-opa-policies oci://hub.omnitrustregistry.com/ilm-helm/auth-opa-policies --version <version>
 ```
+
+Replace `<version>` with a released version of the chart. Without `--version`, Helm takes the newest version without a suffix, so it does not find a release of the chart alone, which has a version such as `X.Y.Z-1`.
 
 **Save your configuration**
 
@@ -48,10 +50,12 @@ Always make sure you save the `values.yaml` and all `--set` and `--set-file` opt
 
 For upgrading the installation, update your configuration and run:
 ```bash
-helm upgrade --namespace ilm -f values.yaml ilm-auth-opa-policies oci://hub.omnitrustregistry.com/ilm-helm/auth-opa-policies
+helm upgrade --namespace ilm -f values.yaml ilm-auth-opa-policies oci://hub.omnitrustregistry.com/ilm-helm/auth-opa-policies --version <version>
 ```
 
 This chart no longer has the values `autoscaling.minReplicas`, `autoscaling.maxReplicas` and `autoscaling.targetCPUUtilizationPercentage`. Nothing read them; remove them from your `values.yaml`.
+
+`nodeSelector`, `tolerations` and `affinity` now apply to the pod. If your `values.yaml` already has one of them, it takes effect with the upgrade.
 
 ### Uninstall
 
@@ -63,7 +67,7 @@ helm uninstall --namespace ilm ilm-auth-opa-policies
 ## Configurable parameters
 
 You can find current values in the [values.yaml](values.yaml).
-You can also Specify each parameter using the `--set` or `--set-file` argument to `helm install`.
+You can also specify each parameter using the `--set` or `--set-file` argument to `helm install`.
 
 ### Global parameters
 
@@ -71,7 +75,7 @@ Global values are used to define common parameters for the chart and all its sub
 
 | Parameter                                 | Default value | Description                                                        |
 |-------------------------------------------|---------------|--------------------------------------------------------------------|
-| global.replicaCount                       | `1`           | Number of replicas for the application                             |
+| global.replicaCount                       | `1`           | Number of replicas. The default `1` takes precedence over `replicaCount` |
 | global.image.registry                     | `""`          | Global docker registry name                                        |
 | global.image.repository                   | `""`          | Global docker image repository name                                |
 | global.image.pullSecrets                  | `[]`          | Global array of secret names for image pull                        |
@@ -108,6 +112,7 @@ The following values may be configured:
 | image.securityContext.runAsNonRoot           | `true`                         | Run the container as non-root user                                                                                     |
 | image.securityContext.readOnlyRootFilesystem | `true`                         | Run the container with read-only root filesystem                                                                       |
 | image.resources                              | `{}`                           | The resources for the container                                                                                        |
+| curl.image.*                                 | see `values.yaml`              | Image of the `helm test` Pod. Only `registry`, `repository`, `name`, `tag` and `digest` are read                       |
 | podLabels                                    | `{}`                           | Additional labels for the pod                                                                                          |
 | podAnnotations                               | `{}`                           | Additional annotations for the pod                                                                                     |
 | podSecurityContext                           | `{}`                           | Pod security context                                                                                                   |
@@ -115,6 +120,7 @@ The following values may be configured:
 | tolerations                                  | `[]`                           | Tolerations of the pod                                                                                                 |
 | affinity                                     | `{}`                           | Affinity of the pod                                                                                                    |
 | autoscaling.enabled                          | `false`                        | Leaves `replicas` out of the Deployment, so that an autoscaler of your own controls it. This chart does not render an autoscaler |
+| replicaCount                                 | `1`                            | Number of replicas, used only when `global.replicaCount` is empty (`""`)                                                         |
 | volumes.ephemeral.type                       | `memory`                       | Ephemeral volume type to be used                                                                                       |
 | volumes.ephemeral.sizeLimit                  | `"1Mi"`                        | Ephemeral volume size limit                                                                                            |
 | volumes.ephemeral.storageClassName           | `""`                           | Ephemeral volume storage class name for `storage` type                                                                 |
@@ -123,7 +129,7 @@ The following values may be configured:
 | service.port                                 | `8080`                         | Port number of the exposed service                                                                                     |
 | serviceAccount.create                        | `true`                         | Specifies whether a service account should be created                                                                  |
 | serviceAccount.annotations                   | `{}`                           | Annotations to add to the service account                                                                              |
-| serviceAccount.name                          | `"api-gateway-sa"`             | The name of the service account to use. If not set and create is true, a name is generated using the fullname template |               | `""`                           | If set to  "", then `default` value will be used            |
+| serviceAccount.name                          | `"auth-opa-policies-sa"`       | The name of the service account to use. If not set and create is true, a name is generated using the fullname template |
 
 #### Customization parameters
 
@@ -140,7 +146,7 @@ The following values may be configured:
 
 #### Probes parameters
 
-For mode details about probes, see the [Kubernetes documentation](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
+For more details about probes, see the [Kubernetes documentation](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/).
 
 | Parameter                                  | Default value | Description                                                                        |
 |--------------------------------------------|---------------|------------------------------------------------------------------------------------|
